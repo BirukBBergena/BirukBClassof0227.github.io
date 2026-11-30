@@ -426,26 +426,88 @@
 
     <!-- SECTION 6: SECURITY INVESTIGATIONS -->
 
-    <section class="card">
-      <h2>Security Investigations</h2>
+   
+<!-- SECTION 6: SECURITY INVESTIGATIONS -->
 
-      <p>
-        This section will document hands-on SOC
-        investigations performed in the lab.
-      </p>
+<section class="card">
+  <h2>Security Investigations</h2>
 
-      <p>
-        Investigation topics include authentication
-        monitoring, Wazuh alert analysis, firewall
-        log reviews, and incident response.
-      </p>
+  <p>
+    This section showcases practical SOC investigations
+    conducted in my VMware cybersecurity home lab
+    using Wazuh SIEM and Windows and Linux security logs.
+  </p>
 
-      <p>
-        Screenshots, investigation findings, and
-        incident reports will be added as
-        exercises are completed and verified.
-      </p>
-    </section>
+  <div style="background:#0b1423;
+              border:1px solid #334155;
+              border-radius:10px;
+              padding:25px;
+              margin-top:20px;">
+
+    <p style="color:#2dd4bf;
+              font-size:13px;
+              font-weight:bold;">
+      SOC PRACTICAL TASK 01
+    </p>
+
+    <h3>Authentication Failure Investigation</h3>
+
+    <p>
+      Investigated authentication activity across
+      Windows 11 and Ubuntu Linux using Wazuh SIEM.
+      Analyzed failed login events, identified affected
+      user accounts, examined authentication sources,
+      and validated security telemetry across multiple
+      operating systems.
+    </p>
+
+    <h3>Investigation Highlights</h3>
+
+    <ul>
+      <li>Windows Event ID 4625 analysis.</li>
+      <li>Linux Wazuh rules 2501 and 5501 analysis.</li>
+      <li>Six Windows failed logon search results.</li>
+      <li>Six Linux authentication search results.</li>
+      <li>Identification of affected user accounts.</li>
+      <li>Analysis of authentication failure reasons.</li>
+      <li>Review of local authentication activity.</li>
+      <li>Cross-platform security monitoring.</li>
+    </ul>
+
+    <h3>Key Findings</h3>
+
+    <p>
+      The observed authentication failures and event
+      intervals were consistent with manual entry of
+      incorrect passwords. The investigation demonstrated
+      Wazuh's ability to detect authentication failures
+      across Windows and Linux systems.
+    </p>
+
+    <h3>Skills Demonstrated</h3>
+
+    <span class="tag">Wazuh SIEM</span>
+    <span class="tag">Windows Event Logs</span>
+    <span class="tag">Linux Authentication</span>
+    <span class="tag">Alert Triage</span>
+    <span class="tag">Log Analysis</span>
+    <span class="tag">Security Investigation</span>
+
+    <br><br>
+
+    <a href="soc-investigation-01.html"
+       style="display:inline-block;
+              background:#0d9488;
+              color:white;
+              padding:12px 20px;
+              border-radius:6px;
+              font-weight:bold;">
+      View Full Investigation &rarr;
+    </a>
+
+  </div>
+</section>
+
 
     <!-- SECTION 7: ARCHITECTURE AND EVIDENCE -->
 
