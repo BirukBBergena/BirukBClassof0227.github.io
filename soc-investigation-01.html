@@ -1,1 +1,674 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Authentication Failure Investigation | Biruk Bergena</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b1423;
+      color: #f8fafc;
+      font-family: Arial, sans-serif;
+      line-height: 1.7;
+    }
+
+    header {
+      background: #111e30;
+      padding: 20px 5%;
+      border-bottom: 1px solid #26364a;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 5%;
+    }
+
+    a {
+      color: #2dd4bf;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    h1, h2 {
+      color: #2dd4bf;
+    }
+
+    h1 {
+      font-size: clamp(26px, 5vw, 38px);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    p, li {
+      color: #b9c6d5;
+    }
+
+    .card {
+      background: #17263a;
+      padding: 25px;
+      border: 1px solid #2b4058;
+      border-radius: 12px;
+      margin: 25px 0;
+    }
+
+    .subtitle {
+      color: #2dd4bf;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .metric {
+      background: #111e30;
+      border: 1px solid #334155;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .number {
+      font-size: 32px;
+      font-weight: bold;
+      color: #2dd4bf;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #334155;
+      vertical-align: top;
+    }
+
+    th {
+      color: #2dd4bf;
+    }
+
+    td {
+      color: #b9c6d5;
+    }
+
+    tr:hover {
+      background: #20344b;
+    }
+
+    pre {
+      background: #080f1c;
+      color: #5eead4;
+      padding: 20px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #203c4b;
+      color: #5eead4;
+      padding: 5px 12px;
+      margin: 5px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .finding {
+      background: #0e2033;
+      border-left: 4px solid #2dd4bf;
+      padding: 18px;
+      border-radius: 6px;
+      margin: 20px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      border-top: 1px solid #26364a;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="soc-lab.html">
+    &larr; Back to SOC Home Lab
+  </a>
+</header>
+
+<main>
+
+  <p class="subtitle">SOC PRACTICAL TASK 01</p>
+
+  <h1>Authentication Failure Investigation</h1>
+
+  <p>
+    Cross-platform security monitoring and
+    authentication event investigation using
+    Wazuh SIEM, Windows 11, and Ubuntu Linux.
+  </p>
+
+  <div class="metrics">
+
+    <div class="metric">
+      <div class="number">6</div>
+      <p>Windows Failed Logon Results</p>
+    </div>
+
+    <div class="metric">
+      <div class="number">6</div>
+      <p>Linux Authentication Results</p>
+    </div>
+
+    <div class="metric">
+      <div class="number">2</div>
+      <p>Operating Systems Investigated</p>
+    </div>
+
+  </div>
+
+  <!-- SECTION 1: EXECUTIVE SUMMARY -->
+
+  <section class="card">
+
+    <h2>Executive Summary</h2>
+
+    <p>
+      I conducted an authentication security
+      investigation within my VMware SOC home lab
+      using Wazuh SIEM.
+    </p>
+
+    <p>
+      The investigation focused on monitoring
+      Windows and Linux authentication events,
+      analyzing failed login attempts, identifying
+      affected accounts, and examining the
+      available authentication source information.
+    </p>
+
+    <p>
+      The observed event intervals were consistent
+      with manual entry of incorrect passwords.
+      The investigation validated authentication
+      monitoring across multiple operating systems.
+    </p>
+
+  </section>
+
+  <!-- SECTION 2: OBJECTIVES -->
+
+  <section class="card">
+
+    <h2>Investigation Objectives</h2>
+
+    <ul>
+      <li>Identify authentication failures.</li>
+      <li>Analyze Windows Security Event ID 4625.</li>
+      <li>Investigate Linux authentication alerts.</li>
+      <li>Identify affected user accounts.</li>
+      <li>Examine authentication source information.</li>
+      <li>Interpret event fields and alert severity.</li>
+      <li>Validate centralized security monitoring.</li>
+    </ul>
+
+  </section>
+
+  <!-- SECTION 3: WINDOWS INVESTIGATION -->
+
+  <section class="card">
+
+    <h2>Investigation 1: Windows 11</h2>
+
+    <p>
+      Windows Event ID 4625 records failed
+      authentication attempts. I used Wazuh
+      to identify and investigate these events
+      on the Windows 11 endpoint.
+    </p>
+
+    <h3>Wazuh Search Query</h3>
+
+    <pre>agent.name:"WIN11" and data.win.system.eventID:"4625"</pre>
+
+    <div class="finding">
+      Search result: 6 Windows failed logon events.
+    </div>
+
+    <h3>Investigation Evidence</h3>
+
+    <p>
+      Wazuh dashboard screenshot will be added
+      after reviewing the image for sensitive
+      information.
+    </p>
+
+    <h3>Windows Event Analysis</h3>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Investigation Field</th>
+            <th>Observed Value</th>
+            <th>Explanation</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <td>Agent Name</td>
+            <td>WIN11</td>
+            <td>Computer reporting the activity</td>
+          </tr>
+
+          <tr>
+            <td>Agent IP</td>
+            <td>10.10.10.20</td>
+            <td>Windows 11 endpoint IP address</td>
+          </tr>
+
+          <tr>
+            <td>Agent ID</td>
+            <td>002</td>
+            <td>Wazuh agent identifier</td>
+          </tr>
+
+          <tr>
+            <td>Event ID</td>
+            <td>4625</td>
+            <td>Failed Windows logon</td>
+          </tr>
+
+          <tr>
+            <td>Target Username</td>
+            <td>SOC.User</td>
+            <td>Account being accessed</td>
+          </tr>
+
+          <tr>
+            <td>Target Domain</td>
+            <td>CORP</td>
+            <td>Corporate Active Directory domain</td>
+          </tr>
+
+          <tr>
+            <td>Source IP</td>
+            <td>127.0.0.1</td>
+            <td>Local computer loopback address</td>
+          </tr>
+
+          <tr>
+            <td>Substatus</td>
+            <td>0xc000006a</td>
+            <td>Incorrect password</td>
+          </tr>
+
+          <tr>
+            <td>Failure Reason</td>
+            <td>%%2313</td>
+            <td>Unknown username or incorrect password</td>
+          </tr>
+
+          <tr>
+            <td>Process Name</td>
+            <td>svchost.exe</td>
+            <td>Windows service-hosting process</td>
+          </tr>
+
+          <tr>
+            <td>Logon Process</td>
+            <td>User32</td>
+            <td>Associated with interactive authentication</td>
+          </tr>
+
+          <tr>
+            <td>Authentication Package</td>
+            <td>Negotiate</td>
+            <td>Windows authentication protocol selection</td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <h3>Windows Investigation Findings</h3>
+
+    <p>
+      The reviewed event identified SOC.User
+      as the affected account. The substatus
+      indicated an incorrect password, while
+      the source IP address of 127.0.0.1
+      indicated a local authentication source.
+    </p>
+
+    <p>
+      The evidence was consistent with local
+      failed authentication activity rather
+      than a confirmed external attack.
+    </p>
+
+  </section>
+
+  <!-- SECTION 4: LINUX INVESTIGATION -->
+
+  <section class="card">
+
+    <h2>Investigation 2: Ubuntu Linux</h2>
+
+    <p>
+      I investigated authentication activity
+      on the Ubuntu-based Wazuh SOC server
+      using Wazuh authentication rules.
+    </p>
+
+    <h3>Wazuh Search Query</h3>
+
+    <pre>agent.name:"wazuh-soc" and (rule.id:"5501" or rule.id:"2501")</pre>
+
+    <div class="finding">
+      Search result: 6 Linux authentication events,
+      including failed authentication or successful
+      login session alerts.
+    </div>
+
+    <h3>Wazuh Rules Investigated</h3>
+
+    <ul>
+      <li>Rule 2501: User authentication failure.</li>
+      <li>Rule 5501: Successful login session alert.</li>
+    </ul>
+
+    <h3>Investigation Evidence</h3>
+
+    <p>
+      Wazuh dashboard screenshot will be added
+      after reviewing the image for sensitive
+      information.
+    </p>
+
+    <h3>Linux Event Analysis</h3>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Investigation Field</th>
+            <th>Observed Value</th>
+            <th>Explanation</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <td>Agent Name</td>
+            <td>wazuh-soc</td>
+            <td>Ubuntu SOC server</td>
+          </tr>
+
+          <tr>
+            <td>Agent ID</td>
+            <td>000</td>
+            <td>Wazuh manager itself</td>
+          </tr>
+
+          <tr>
+            <td>Rule ID</td>
+            <td>2501</td>
+            <td>User authentication failure</td>
+          </tr>
+
+          <tr>
+            <td>Rule Level</td>
+            <td>5</td>
+            <td>Wazuh-assigned alert severity</td>
+          </tr>
+
+          <tr>
+            <td>Username</td>
+            <td>socadmin</td>
+            <td>Account involved in the login attempt</td>
+          </tr>
+
+          <tr>
+            <td>Other Username Value</td>
+            <td>UNKNOWN</td>
+            <td>Login name not recognized or identified</td>
+          </tr>
+
+          <tr>
+            <td>Program</td>
+            <td>login</td>
+            <td>Linux authentication program</td>
+          </tr>
+
+          <tr>
+            <td>Terminal</td>
+            <td>/dev/tty1</td>
+            <td>Local Linux console</td>
+          </tr>
+
+          <tr>
+            <td>Log Location</td>
+            <td>journald</td>
+            <td>Linux system logging service</td>
+          </tr>
+
+          <tr>
+            <td>Rule Group</td>
+            <td>authentication_failed</td>
+            <td>Authentication failure category</td>
+          </tr>
+
+          <tr>
+            <td>Rule Description</td>
+            <td>syslog: User authentication failure</td>
+            <td>Wazuh alert classification</td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <h3>Linux Investigation Findings</h3>
+
+    <p>
+      Wazuh identified authentication failure
+      activity involving the socadmin account.
+      The reviewed failure alert was assigned
+      severity level 5.
+    </p>
+
+    <p>
+      The terminal value /dev/tty1 indicated
+      local console authentication activity.
+      The combined search results included
+      both failure and successful session rules.
+    </p>
+
+  </section>
+
+  <!-- SECTION 5: CONCLUSION -->
+
+  <section class="card">
+
+    <h2>Investigation Conclusion</h2>
+
+    <ul>
+      <li>
+        Wazuh detected authentication failures
+        across Windows and Linux systems.
+      </li>
+
+      <li>
+        Windows Event ID 4625 provided useful
+        authentication failure information.
+      </li>
+
+      <li>
+        Linux authentication rules provided
+        visibility into login activity.
+      </li>
+
+      <li>
+        Affected accounts and local authentication
+        sources were identified.
+      </li>
+
+      <li>
+        Event intervals were consistent with
+        manual incorrect password entry.
+      </li>
+    </ul>
+
+    <div class="finding">
+      Assessment: Observed local authentication
+      failures in a controlled lab environment.
+      The available evidence does not establish
+      a malicious brute-force attack or
+      confirmed account compromise.
+    </div>
+
+  </section>
+
+  <!-- SECTION 6: RECOMMENDATIONS -->
+
+  <section class="card">
+
+    <h2>Recommended SOC Response</h2>
+
+    <p>
+      The following actions would be appropriate
+      follow-up steps in an enterprise environment.
+    </p>
+
+    <ul>
+      <li>Verify whether the activity was authorized.</li>
+      <li>Correlate failed and successful login events.</li>
+      <li>Review authentication timestamps and frequency.</li>
+      <li>Monitor affected accounts for suspicious activity.</li>
+      <li>Escalate if evidence indicates unauthorized access.</li>
+      <li>Document investigation findings and decisions.</li>
+    </ul>
+
+  </section>
+
+  <!-- SECTION 7: SECURITY FRAMEWORK ALIGNMENT -->
+
+  <section class="card">
+
+    <h2>Security Framework Alignment</h2>
+
+    <h3>MITRE ATT&amp;CK</h3>
+
+    <p>
+      T1110 - Brute Force: Relevant to the
+      investigation of repeated authentication
+      failures. This technique is a detection
+      reference, not a confirmed attack finding.
+    </p>
+
+    <h3>NIST Cybersecurity Framework 2.0</h3>
+
+    <p>
+      Detect (DE.CM): Continuous monitoring
+      of systems and authentication activity.
+    </p>
+
+    <p>
+      Detect (DE.AE): Analysis of potentially
+      adverse security events.
+    </p>
+
+    <h3>CIS Controls</h3>
+
+    <p>
+      Control 8 - Audit Log Management:
+      Collection, review, and analysis of
+      security logs.
+    </p>
+
+  </section>
+
+  <!-- SECTION 8: SKILLS -->
+
+  <section class="card">
+
+    <h2>Skills Demonstrated</h2>
+
+    <span class="tag">Wazuh SIEM</span>
+    <span class="tag">Windows Event Logs</span>
+    <span class="tag">Linux Authentication</span>
+    <span class="tag">Alert Triage</span>
+    <span class="tag">Log Analysis</span>
+    <span class="tag">Threat Detection</span>
+    <span class="tag">Evidence Analysis</span>
+    <span class="tag">Incident Documentation</span>
+    <span class="tag">Security Monitoring</span>
+
+  </section>
+
+</main>
+
+<footer>
+
+  <p>
+    Biruk Bergena |
+    Cybersecurity Professional Portfolio
+  </p>
+
+  <a href="soc-lab.html">
+    Back to SOC Home Lab
+  </a>
+
+</footer>
+
+</body>
+</html>
+
