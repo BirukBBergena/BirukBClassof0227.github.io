@@ -207,6 +207,8 @@
       <span class="tag">Active Directory</span>
       <span class="tag">DNS</span>
       <span class="tag">pfSense CE</span>
+      <span class="tag">Microsoft Sysmon</span>
+      <span class="tag">PowerShell</span>
       <span class="tag">Wazuh SIEM</span>
       <span class="tag">Ubuntu Linux</span>
       <span class="tag">Kali Linux</span>
@@ -424,9 +426,7 @@
       </div>
     </section>
 
-    <!-- SECTION 6: SECURITY INVESTIGATIONS -->
-
-   
+    
 <!-- SECTION 6: SECURITY INVESTIGATIONS -->
 
 <section class="card">
@@ -435,8 +435,11 @@
   <p>
     This section showcases practical SOC investigations
     conducted in my VMware cybersecurity home lab
-    using Wazuh SIEM and Windows and Linux security logs.
+    using Wazuh SIEM, Microsoft Sysmon, and Windows
+    and Linux security logs.
   </p>
+
+  <!-- SOC PRACTICAL TASK 01 -->
 
   <div style="background:#0b1423;
               border:1px solid #334155;
@@ -506,7 +509,156 @@
     </a>
 
   </div>
+
+  <!-- SOC PRACTICAL TASK 02 -->
+
+  <div style="background:#0b1423;
+              border:1px solid #334155;
+              border-radius:10px;
+              padding:25px;
+              margin-top:25px;">
+
+    <p style="color:#2dd4bf;
+              font-size:13px;
+              font-weight:bold;">
+      SOC PRACTICAL TASK 02
+    </p>
+
+    <h3>Suspicious PowerShell Execution Investigation</h3>
+
+    <p>
+      Conducted a controlled security investigation
+      involving Living-off-the-Land (LotL) techniques
+      and Base64-encoded PowerShell execution on a
+      domain-joined Windows 11 workstation.
+    </p>
+
+    <p>
+      Integrated Microsoft Sysmon with Wazuh SIEM
+      to collect process creation telemetry, detect
+      suspicious command-line activity, investigate
+      parent-child process relationships, and determine
+      whether the observed activity was malicious.
+    </p>
+
+    <h3>Investigation Highlights</h3>
+
+    <ul>
+      <li>Microsoft Sysmon installation and configuration.</li>
+      <li>Sysmon integration with Wazuh SIEM.</li>
+      <li>Sysmon Event ID 1 process creation analysis.</li>
+      <li>Establishment of normal PowerShell activity.</li>
+      <li>Controlled simulation of encoded PowerShell execution.</li>
+      <li>Detection using Wazuh rule 92057.</li>
+      <li>Investigation of a severity level 12 alert.</li>
+      <li>Parent-child process relationship analysis.</li>
+      <li>Base64 command decoding and analysis.</li>
+      <li>MITRE ATT&amp;CK T1059.001 mapping.</li>
+      <li>Alert classification and incident documentation.</li>
+    </ul>
+
+    <h3>Key Findings</h3>
+
+    <p>
+      Wazuh successfully detected a PowerShell process
+      that spawned another PowerShell process with a
+      Base64-encoded command. The activity triggered
+      rule 92057 with a severity level of 12.
+    </p>
+
+    <p>
+      Further investigation identified the affected
+      workstation, executing user account, process IDs,
+      parent process, and command-line arguments.
+      Decoding the Base64 command revealed a harmless
+      instruction used for authorized security testing.
+    </p>
+
+    <p>
+      The observed activity was classified as a benign
+      true positive, demonstrating the importance of
+      investigating suspicious behavior before declaring
+      a security incident.
+    </p>
+
+    <h3>Investigation Summary</h3>
+
+    <div class="table-container">
+      <table>
+        <tbody>
+          <tr>
+            <td>Investigation ID</td>
+            <td>INC-002</td>
+          </tr>
+          <tr>
+            <td>Endpoint</td>
+            <td>WIN11 - 10.10.10.20</td>
+          </tr>
+          <tr>
+            <td>Log Source</td>
+            <td>Microsoft Sysmon</td>
+          </tr>
+          <tr>
+            <td>Event ID</td>
+            <td>1 - Process Creation</td>
+          </tr>
+          <tr>
+            <td>Wazuh Rule ID</td>
+            <td>92057</td>
+          </tr>
+          <tr>
+            <td>Alert Severity</td>
+            <td style="color:#f87171;">12 - High</td>
+          </tr>
+          <tr>
+            <td>MITRE ATT&amp;CK</td>
+            <td>T1059.001 - PowerShell</td>
+          </tr>
+          <tr>
+            <td>Tactic</td>
+            <td>Execution</td>
+          </tr>
+          <tr>
+            <td>Classification</td>
+            <td style="color:#4ade80;">
+              Benign True Positive
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Skills Demonstrated</h3>
+
+    <span class="tag">Wazuh SIEM</span>
+    <span class="tag">Microsoft Sysmon</span>
+    <span class="tag">PowerShell</span>
+    <span class="tag">Endpoint Monitoring</span>
+    <span class="tag">Threat Detection</span>
+    <span class="tag">Process Analysis</span>
+    <span class="tag">Base64 Decoding</span>
+    <span class="tag">MITRE ATT&amp;CK</span>
+    <span class="tag">Alert Triage</span>
+    <span class="tag">Living-off-the-Land</span>
+    <span class="tag">Incident Investigation</span>
+
+    <br><br>
+
+    <a href="soc-investigation-02.html"
+       style="display:inline-block;
+              background:#0d9488;
+              color:white;
+              padding:12px 20px;
+              border-radius:6px;
+              font-weight:bold;">
+      View Full Investigation &rarr;
+    </a>
+
+  </div>
+
 </section>
+
+
 
 
     <!-- SECTION 7: ARCHITECTURE AND EVIDENCE -->
