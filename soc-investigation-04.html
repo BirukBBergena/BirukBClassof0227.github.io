@@ -1,0 +1,922 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC Practical Task 04 | Web Application Monitoring</title>
+
+<style>
+:root {
+    --bg: #0b1120;
+    --panel: #111c2e;
+    --border: #26364d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --green: #4ade80;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.75;
+}
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 24px;
+}
+nav {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+}
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+nav a {
+    display: inline-block;
+    margin-right: 24px;
+}
+header { padding: 45px 0; }
+h1 {
+    color: var(--accent);
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.25;
+}
+h2 { color: var(--accent); }
+h3 { color: #93c5fd; }
+section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 24px;
+}
+.status { color: var(--green); font-weight: bold; }
+.subtitle { color: var(--muted); }
+.tags span {
+    display: inline-block;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    margin: 4px;
+}
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+.metric {
+    background: #0f172a;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+.metric strong {
+    display: block;
+    color: var(--accent);
+    font-size: 28px;
+}
+figure { margin: 24px 0; }
+figure img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+figcaption {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+}
+pre {
+    background: #080e19;
+    padding: 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #86efac;
+}
+code { overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    text-align: left;
+    padding: 12px;
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+th { background: #1e293b; }
+.flow {
+    text-align: center;
+    max-width: 600px;
+    margin: auto;
+}
+.node {
+    padding: 16px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: #0f172a;
+}
+.arrow {
+    color: var(--accent);
+    padding: 10px;
+}
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+}
+@media (max-width: 600px) {
+    .container { padding: 14px; }
+    section { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="soc-lab.html">SOC Home Lab</a>
+    <a href="soc-investigation-03.html">Previous Investigation</a>
+</nav>
+
+<header>
+    <p class="subtitle">SECURITY INVESTIGATIONS | PROJECT 04</p>
+
+    <h1>SOC Practical Task 04<br>
+    Web Application Log Monitoring and Detection</h1>
+
+    <p class="status">Completed — December 5, 2026</p>
+
+    <p>
+        Integration of OWASP Juice Shop with Wazuh SIEM
+        for centralized web application monitoring,
+        security event detection, and alert investigation.
+    </p>
+
+    <div class="tags">
+        <span>Wazuh SIEM</span>
+        <span>OWASP Juice Shop</span>
+        <span>Docker</span>
+        <span>pfSense</span>
+        <span>Kali Linux</span>
+        <span>Ubuntu</span>
+        <span>Network Security</span>
+    </div>
+</header>
+
+<section>
+    <h2>1. Executive Summary</h2>
+
+    <p>
+        In this project, I integrated a Docker-based OWASP
+        Juice Shop web application into my VMware SOC home
+        lab's centralized security monitoring infrastructure.
+        I configured persistent application logging,
+        firewall communication, time synchronization,
+        and Wazuh agent deployment.
+    </p>
+
+    <p>
+        I generated controlled HTTP requests from Kali Linux
+        and verified that application logs were collected,
+        forwarded, decoded, and analyzed by Wazuh.
+        The final validation produced a web server HTTP
+        500 error alert, confirming the effectiveness
+        of the monitoring pipeline.
+    </p>
+
+    <div class="metrics">
+        <div class="metric">
+            <strong>31122</strong>Detection Rule
+        </div>
+        <div class="metric">
+            <strong>5</strong>Alert Level
+        </div>
+        <div class="metric">
+            <strong>500</strong>HTTP Status
+        </div>
+        <div class="metric">
+            <strong>003</strong>Agent ID
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>2. Project Objectives</h2>
+
+    <ul>
+        <li>Deploy and validate a monitored web application.</li>
+        <li>Preserve Docker application access logs.</li>
+        <li>Configure restricted communication between network zones.</li>
+        <li>Synchronize system time for accurate event correlation.</li>
+        <li>Install and enroll a Linux Wazuh agent.</li>
+        <li>Configure centralized application log collection.</li>
+        <li>Generate and investigate controlled HTTP events.</li>
+        <li>Validate end-to-end SIEM alert generation.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>3. Lab Architecture</h2>
+
+    <div class="flow">
+        <div class="node">
+            <strong>Kali Linux</strong><br>
+            ATTACK Zone — VMnet5<br>
+            10.10.40.10
+        </div>
+
+        <div class="arrow">↓ HTTP — TCP 3000</div>
+
+        <div class="node">
+            <strong>pfSense Firewall</strong><br>
+            Routing and Network Segmentation
+        </div>
+
+        <div class="arrow">↓ Authorized Web Traffic</div>
+
+        <div class="node">
+            <strong>OWASP Juice Shop</strong><br>
+            DMZ — VMnet4<br>
+            10.10.30.10<br>
+            Docker Container
+        </div>
+
+        <div class="arrow">↓ Application Access Logs</div>
+
+        <div class="node">
+            <strong>Wazuh Agent — OWASP-DMZ</strong><br>
+            Agent ID: 003
+        </div>
+
+        <div class="arrow">↓ TCP 1514 through pfSense</div>
+
+        <div class="node">
+            <strong>Wazuh Manager</strong><br>
+            SOC Zone — VMnet3<br>
+            10.10.20.10
+        </div>
+
+        <div class="arrow">↓ Decoding and Rule Evaluation</div>
+
+        <div class="node">
+            <strong>Wazuh Dashboard</strong><br>
+            Alert Investigation and Analysis
+        </div>
+    </div>
+
+    <h3>Network Configuration</h3>
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>System</th>
+            <th>IP Address</th>
+            <th>Zone</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>Kali Linux</td>
+            <td>10.10.40.10</td>
+            <td>ATTACK</td>
+            <td>Controlled security testing</td>
+        </tr>
+        <tr>
+            <td>OWASP Juice Shop</td>
+            <td>10.10.30.10</td>
+            <td>DMZ</td>
+            <td>Monitored web application</td>
+        </tr>
+        <tr>
+            <td>Wazuh Manager</td>
+            <td>10.10.20.10</td>
+            <td>SOC</td>
+            <td>Centralized security monitoring</td>
+        </tr>
+        <tr>
+            <td>pfSense</td>
+            <td>10.10.30.1 / 10.10.20.1</td>
+            <td>DMZ / SOC</td>
+            <td>Routing and traffic control</td>
+        </tr>
+    </table>
+    </div>
+</section>
+
+<section>
+    <h2>4. Implementation and Technical Evidence</h2>
+
+    <h3>4.1 Docker Deployment and Port Mapping</h3>
+
+    <p>
+        I deployed OWASP Juice Shop using Docker and
+        exposed the application through TCP port 3000
+        on the DMZ server's IP address. I configured a
+        bind mount to preserve application logs outside
+        the container.
+    </p>
+
+    <pre>Host IP: 10.10.30.10
+Application port: 3000
+Host log directory: /var/log/juice-shop/
+Container log directory: /juice-shop/logs/</pre>
+
+    <figure>
+        <a href="images/task04/task04-01.png" target="_blank">
+            <img src="images/task04/task04-01.png"
+                 alt="Docker deployment evidence" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 1 — Docker deployment and application
+            connectivity validation.
+        </figcaption>
+    </figure>
+
+    <h3>4.2 Persistent Application Logging</h3>
+
+    <p>
+        I verified that Juice Shop generated dated access
+        log files on the Ubuntu host. These logs recorded
+        client IP addresses, timestamps, HTTP methods,
+        requested URLs, and response status codes.
+    </p>
+
+    <pre>sudo ls -lah /var/log/juice-shop/
+sudo tail -n 10 /var/log/juice-shop/access.log.*</pre>
+
+    <figure>
+        <a href="images/task04/task04-02.png" target="_blank">
+            <img src="images/task04/task04-02.png"
+                 alt="Persistent web application logs" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 2 — Application access logs containing
+            requests originating from Kali Linux.
+        </figcaption>
+    </figure>
+
+    <h3>4.3 Network Connectivity Troubleshooting</h3>
+
+    <p>
+        Initial testing revealed that the OWASP server
+        could reach its default gateway but could not
+        establish TCP connections to the Wazuh manager
+        on ports 1514 and 1515.
+    </p>
+
+    <figure>
+        <a href="images/task04/task04-03.png" target="_blank">
+            <img src="images/task04/task04-03.png"
+                 alt="Initial connectivity troubleshooting" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 3 — Initial Wazuh connectivity failure.
+        </figcaption>
+    </figure>
+
+    <h3>4.4 pfSense Firewall Configuration</h3>
+
+    <p>
+        I configured specific firewall exceptions allowing
+        the OWASP server to communicate with the Wazuh
+        manager. These rules were placed above the
+        general DMZ-to-SOC blocking rule.
+    </p>
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>Source</th>
+            <th>Destination</th>
+            <th>Port</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>10.10.30.10</td>
+            <td>10.10.20.10</td>
+            <td>TCP 1515</td>
+            <td>Agent enrollment</td>
+        </tr>
+        <tr>
+            <td>10.10.30.10</td>
+            <td>10.10.20.10</td>
+            <td>TCP 1514</td>
+            <td>Agent communication</td>
+        </tr>
+        <tr>
+            <td>10.10.30.10</td>
+            <td>Time servers</td>
+            <td>UDP 123</td>
+            <td>NTP synchronization</td>
+        </tr>
+        <tr>
+            <td>10.10.30.10</td>
+            <td>Time servers</td>
+            <td>TCP 4460</td>
+            <td>NTS key exchange</td>
+        </tr>
+    </table>
+    </div>
+
+    <figure>
+        <a href="images/task04/task04-04.png" target="_blank">
+            <img src="images/task04/task04-04.png"
+                 alt="pfSense DMZ firewall rules" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 4 — pfSense firewall configuration
+            supporting monitoring traffic.
+        </figcaption>
+    </figure>
+
+    <h3>4.5 Successful Connectivity Validation</h3>
+
+    <p>
+        After applying the firewall rules, I verified
+        that the OWASP server could successfully connect
+        to both required Wazuh TCP ports.
+    </p>
+
+    <pre>nc -zv -w 5 10.10.20.10 1514
+nc -zv -w 5 10.10.20.10 1515</pre>
+
+    <figure>
+        <a href="images/task04/task04-05.png" target="_blank">
+            <img src="images/task04/task04-05.png"
+                 alt="Successful TCP connectivity" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 5 — Successful connectivity to the
+            Wazuh manager.
+        </figcaption>
+    </figure>
+
+    <h3>4.6 Time Synchronization Troubleshooting</h3>
+
+    <p>
+        During package installation preparation, I
+        encountered a repository timestamp validation
+        error. Investigation revealed that Chrony was
+        running but could not synchronize with its
+        configured time servers.
+    </p>
+
+    <p>
+        I permitted the required NTP and NTS traffic,
+        restarted Chrony, and verified successful
+        synchronization. Accurate timestamps are
+        essential for SOC event correlation and
+        incident timeline reconstruction.
+    </p>
+
+    <pre>sudo systemctl restart chrony
+chronyc sources -v
+chronyc tracking
+timedatectl show -p NTPSynchronized</pre>
+
+    <figure>
+        <a href="images/task04/task04-06.png" target="_blank">
+            <img src="images/task04/task04-06.png"
+                 alt="Successful time synchronization" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 6 — Time synchronization validation.
+        </figcaption>
+    </figure>
+
+    <h3>4.7 Wazuh Agent Installation</h3>
+
+    <p>
+        I installed Wazuh Agent version 4.14.9 on
+        the Ubuntu web server, matching the Wazuh
+        manager version. The agent was configured
+        with the name OWASP-DMZ.
+    </p>
+
+    <pre>sudo env WAZUH_MANAGER="10.10.20.10" \
+WAZUH_AGENT_NAME="OWASP-DMZ" \
+apt-get install wazuh-agent=4.14.9-1 -y</pre>
+
+    <figure>
+        <a href="images/task04/task04-07.png" target="_blank">
+            <img src="images/task04/task04-07.png"
+                 alt="Wazuh agent installation" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 7 — Successful installation of
+            the Linux Wazuh agent.
+        </figcaption>
+    </figure>
+
+    <h3>4.8 Agent Activation and Enrollment</h3>
+
+    <p>
+        I enabled and started the Wazuh agent service,
+        verified its operational status, and confirmed
+        enrollment with the central manager as Agent 003.
+    </p>
+
+    <pre>sudo systemctl enable wazuh-agent
+sudo systemctl start wazuh-agent
+sudo systemctl status wazuh-agent --no-pager</pre>
+
+    <figure>
+        <a href="images/task04/task04-08.png" target="_blank">
+            <img src="images/task04/task04-08.png"
+                 alt="Wazuh agent operational status" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 8 — Wazuh agent activation evidence.
+        </figcaption>
+    </figure>
+
+    <h3>4.9 Application Log Collection Configuration</h3>
+
+    <p>
+        I backed up the agent configuration and added
+        a localfile entry to monitor the dated Juice
+        Shop access logs. The Apache log format was
+        selected because the application produces
+        compatible web access log entries.
+    </p>
+
+    <pre>&lt;localfile&gt;
+  &lt;log_format&gt;apache&lt;/log_format&gt;
+  &lt;location&gt;/var/log/juice-shop/access.log.*&lt;/location&gt;
+&lt;/localfile&gt;</pre>
+
+    <p>
+        The wildcard allows the collector to discover
+        matching dated log files as they are created.
+    </p>
+
+    <figure>
+        <a href="images/task04/task04-09.png" target="_blank">
+            <img src="images/task04/task04-09.png"
+                 alt="Application log collection configuration" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 9 — Wazuh localfile configuration
+            for Juice Shop access logs.
+        </figcaption>
+    </figure>
+
+    <h3>4.10 Log Collector Validation</h3>
+
+    <p>
+        I validated the configuration syntax, restarted
+        the agent, and reviewed its internal logs.
+        The collector successfully identified and began
+        analyzing the Juice Shop access log files.
+    </p>
+
+    <pre>sudo /var/ossec/bin/wazuh-logcollector -t
+echo $?
+sudo systemctl restart wazuh-agent
+sudo grep 'juice-shop' /var/ossec/logs/ossec.log</pre>
+
+    <figure>
+        <a href="images/task04/task04-10.png" target="_blank">
+            <img src="images/task04/task04-10.png"
+                 alt="Wazuh log collector validation" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 10 — Successful log collector
+            configuration and file monitoring.
+        </figcaption>
+    </figure>
+
+    <h3>4.11 Manager-Side Alert Verification</h3>
+
+    <p>
+        I generated controlled HTTP requests from Kali
+        Linux. A request to a test API endpoint returned
+        HTTP status 500. I verified that the corresponding
+        alert was present in the Wazuh manager's JSON
+        alert file.
+    </p>
+
+    <pre>sudo grep 'soc-test-not-found' \
+/var/ossec/logs/alerts/alerts.json</pre>
+
+    <figure>
+        <a href="images/task04/task04-11.png" target="_blank">
+            <img src="images/task04/task04-11.png"
+                 alt="Manager-side JSON alert" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 11 — Manager-side alert verification
+            confirming centralized event processing.
+        </figcaption>
+    </figure>
+
+    <h3>4.12 Wazuh Dashboard Investigation</h3>
+
+    <p>
+        I opened Wazuh Discover and searched for alerts
+        associated with the OWASP-DMZ agent and the
+        web server error detection rule.
+    </p>
+
+    <pre>agent.name: "OWASP-DMZ" and rule.id: "31122"</pre>
+
+    <p>
+        The search returned one matching alert,
+        confirming that the event was successfully
+        collected, analyzed, indexed, and displayed.
+    </p>
+
+    <figure>
+        <a href="images/task04/task04-12.png" target="_blank">
+            <img src="images/task04/task04-12.png"
+                 alt="Final Wazuh dashboard alert" loading="lazy">
+        </a>
+        <figcaption>
+            Figure 12 — Final Wazuh dashboard alert
+            confirming end-to-end monitoring.
+        </figcaption>
+    </figure>
+</section>
+
+<section>
+    <h2>5. Security Alert Analysis</h2>
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>Alert Field</th><th>Observed Value</th></tr>
+        <tr><td>Agent Name</td><td>OWASP-DMZ</td></tr>
+        <tr><td>Agent ID</td><td>003</td></tr>
+        <tr><td>Target IP</td><td>10.10.30.10</td></tr>
+        <tr><td>Source IP</td><td>::ffff:10.10.40.10</td></tr>
+        <tr><td>HTTP Method</td><td>GET</td></tr>
+        <tr><td>Requested URL</td><td>/api/soc-test-not-found</td></tr>
+        <tr><td>HTTP Status</td><td>500</td></tr>
+        <tr><td>Rule ID</td><td>31122</td></tr>
+        <tr><td>Rule Level</td><td>5</td></tr>
+        <tr><td>Decoder</td><td>web-accesslog</td></tr>
+        <tr>
+            <td>Rule Description</td>
+            <td>Web server 500 error code (Internal Error).</td>
+        </tr>
+        <tr>
+            <td>Alert Time</td>
+            <td>December 5, 2026 — 01:37:22 EST</td>
+        </tr>
+    </table>
+    </div>
+
+    <h3>Analyst Findings</h3>
+
+    <p>
+        The source IP corresponds to the Kali Linux
+        testing machine. The IPv6-mapped IPv4 notation
+        represents the same IPv4 source address.
+        The target was the OWASP Juice Shop application
+        in the DMZ.
+    </p>
+
+    <p>
+        Wazuh successfully decoded the access log and
+        triggered its existing HTTP 500 detection rule.
+        This confirmed that the web application monitoring
+        pipeline was operational.
+    </p>
+
+    <h3>Alert Disposition</h3>
+
+    <p>
+        <strong>Authorized lab-generated test event.</strong>
+        The alert represents a genuine server error
+        generated during controlled testing. An HTTP
+        500 response alone does not establish malicious
+        activity, successful exploitation, or compromise.
+    </p>
+</section>
+
+<section>
+    <h2>6. Troubleshooting and Problem Resolution</h2>
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>Problem</th><th>Resolution</th></tr>
+        <tr>
+            <td>Application logs needed persistent storage</td>
+            <td>Configured a Docker bind mount.</td>
+        </tr>
+        <tr>
+            <td>Wazuh communication timed out</td>
+            <td>Configured specific pfSense firewall exceptions.</td>
+        </tr>
+        <tr>
+            <td>Repository timestamp validation error</td>
+            <td>Restored Chrony time synchronization.</td>
+        </tr>
+        <tr>
+            <td>Wazuh agent was missing</td>
+            <td>Installed and enrolled a compatible agent.</td>
+        </tr>
+        <tr>
+            <td>Application logs were not monitored</td>
+            <td>Added the required localfile configuration.</td>
+        </tr>
+        <tr>
+            <td>Duplicate log collection entries</td>
+            <td>Restored the configuration backup and inserted one entry.</td>
+        </tr>
+        <tr>
+            <td>Alert visibility required verification</td>
+            <td>Confirmed manager-side JSON and dashboard results.</td>
+        </tr>
+    </table>
+    </div>
+</section>
+
+<section>
+    <h2>7. Security Framework Alignment</h2>
+
+    <h3>NIST Cybersecurity Framework 2.0</h3>
+
+    <ul>
+        <li>
+            <strong>DE.CM — Continuous Monitoring:</strong>
+            Collection and monitoring of application
+            and endpoint security telemetry.
+        </li>
+        <li>
+            <strong>DE.AE — Adverse Event Analysis:</strong>
+            Analysis and interpretation of generated
+            security alerts.
+        </li>
+        <li>
+            <strong>PR.PS — Platform Security:</strong>
+            Configuration and maintenance of monitoring
+            infrastructure.
+        </li>
+    </ul>
+
+    <h3>CIS Critical Security Controls</h3>
+
+    <ul>
+        <li>
+            <strong>Control 8 — Audit Log Management:</strong>
+            Collection, centralization, and review
+            of application logs.
+        </li>
+        <li>
+            <strong>Control 12 — Network Infrastructure Management:</strong>
+            Firewall configuration and controlled
+            communication between network segments.
+        </li>
+        <li>
+            <strong>Control 13 — Network Monitoring and Defense:</strong>
+            Centralized security monitoring and
+            investigation capabilities.
+        </li>
+    </ul>
+
+    <h3>MITRE ATT&amp;CK Considerations</h3>
+
+    <p>
+        This monitoring capability provides a foundation
+        for future investigations involving T1595
+        (Active Scanning) and T1190 (Exploit Public-Facing
+        Application). Neither technique was conclusively
+        demonstrated by this HTTP error validation test.
+    </p>
+
+    <p class="subtitle">
+        Framework mappings illustrate relevant security
+        practices and do not constitute a formal
+        compliance assessment.
+    </p>
+</section>
+
+<section>
+    <h2>8. Key Skills Acquired</h2>
+
+    <div class="tags">
+        <span>SIEM Integration</span>
+        <span>Linux Administration</span>
+        <span>Docker Log Management</span>
+        <span>Firewall Administration</span>
+        <span>Network Troubleshooting</span>
+        <span>Time Synchronization</span>
+        <span>Endpoint Monitoring</span>
+        <span>Log Analysis</span>
+        <span>Alert Triage</span>
+        <span>Security Documentation</span>
+        <span>Evidence Collection</span>
+        <span>Incident Investigation</span>
+    </div>
+
+    <p>
+        This project strengthened my ability to
+        troubleshoot security infrastructure, integrate
+        application telemetry into a SIEM, analyze
+        structured alerts, and validate monitoring
+        capabilities using controlled testing.
+    </p>
+</section>
+
+<section>
+    <h2>9. Lessons Learned and Recommendations</h2>
+
+    <ul>
+        <li>
+            Validate network connectivity before
+            installing monitoring agents.
+        </li>
+        <li>
+            Use persistent storage for container
+            application logs.
+        </li>
+        <li>
+            Maintain accurate timestamps across
+            monitored systems.
+        </li>
+        <li>
+            Back up configuration files before editing.
+        </li>
+        <li>
+            Validate configuration syntax before
+            restarting services.
+        </li>
+        <li>
+            Restrict firewall exceptions to required
+            hosts, services, and trusted destinations.
+        </li>
+        <li>
+            Correlate alerts with raw logs before
+            classifying an event as an attack.
+        </li>
+        <li>
+            Replace default administrative credentials
+            and periodically review firewall rule ordering.
+        </li>
+    </ul>
+</section>
+
+<section>
+    <h2>10. Project Conclusion</h2>
+
+    <p>
+        I successfully established and validated an
+        end-to-end web application monitoring pipeline
+        using Kali Linux, OWASP Juice Shop, Docker,
+        pfSense, and Wazuh SIEM.
+    </p>
+
+    <p>
+        The project demonstrates practical skills
+        relevant to SOC analyst responsibilities,
+        including security tool integration, network
+        troubleshooting, log collection, alert
+        investigation, and technical documentation.
+    </p>
+
+    <p>
+        This infrastructure provides a foundation for
+        subsequent controlled web reconnaissance and
+        web application attack detection investigations.
+    </p>
+
+    <p class="status">
+        Final Status: Monitoring and HTTP Error Detection Validated
+    </p>
+</section>
+
+<section>
+    <h2>11. Technical References</h2>
+
+    <ul>
+        <li><a href="https://documentation.wazuh.com/" target="_blank">Wazuh Documentation</a></li>
+        <li><a href="https://owasp.org/www-project-juice-shop/" target="_blank">OWASP Juice Shop</a></li>
+        <li><a href="https://docs.docker.com/" target="_blank">Docker Documentation</a></li>
+        <li><a href="https://docs.netgate.com/pfsense/en/latest/" target="_blank">pfSense Documentation</a></li>
+        <li><a href="https://www.nist.gov/cyberframework" target="_blank">NIST Cybersecurity Framework</a></li>
+        <li><a href="https://www.cisecurity.org/controls" target="_blank">CIS Critical Security Controls</a></li>
+        <li><a href="https://attack.mitre.org/" target="_blank">MITRE ATT&amp;CK</a></li>
+    </ul>
+</section>
+
+<footer>
+    <p>Biruk Bergena | Cybersecurity Portfolio</p>
+    <p>All security testing was conducted in an authorized,
+       isolated home lab environment.</p>
+    <a href="index.html">Return to Portfolio Homepage</a>
+</footer>
+
+</div>
+</body>
+</html>
