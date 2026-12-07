@@ -2,12 +2,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Biruk Bergena's cybersecurity portfolio featuring SOC projects, security engineering skills, and professional experience.">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="description"
+        content="Biruk Bergena's cybersecurity portfolio featuring SOC investigations, threat detection, security engineering, and hands-on cybersecurity projects.">
+
   <title>Biruk Bergena | Cybersecurity Portfolio</title>
 
   <style>
+
     * {
       box-sizing: border-box;
     }
@@ -18,11 +25,13 @@
 
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: "Segoe UI", Arial, sans-serif;
       background: #0b1423;
       color: #f8fafc;
       line-height: 1.7;
     }
+
+    /* Navigation */
 
     header {
       background: #111e30;
@@ -31,48 +40,82 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 15px;
+      gap: 20px;
       border-bottom: 1px solid #26364a;
     }
 
     .logo {
       font-size: 22px;
-      font-weight: bold;
+      font-weight: 700;
       color: #2dd4bf;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
     }
 
     nav a {
       color: #e2e8f0;
       text-decoration: none;
-      margin-left: 18px;
       font-size: 14px;
+      font-weight: 500;
     }
 
     nav a:hover {
       color: #2dd4bf;
     }
 
+    /* Executive Professional Hero Section */
+
     .hero {
-      max-width: 1050px;
+      max-width: 1200px;
       margin: auto;
-      padding: 100px 8% 75px;
+      padding: 90px 40px 50px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 60px;
     }
 
     .eyebrow {
       color: #2dd4bf;
-      font-weight: bold;
-      letter-spacing: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 18px;
     }
 
     h1 {
-      font-size: clamp(34px, 6vw, 58px);
-      line-height: 1.2;
-      margin: 15px 0;
+      font-size: clamp(38px, 5vw, 68px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin: 0 0 22px;
+      color: #ffffff;
     }
 
     h2 {
       color: #2dd4bf;
-      font-size: 23px;
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .professional-title {
+      color: #2dd4bf;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 15px;
+    }
+
+    .specialization {
+      color: #e2e8f0;
+      font-size: 15px;
+      font-weight: 500;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #334155;
     }
 
     p {
@@ -80,23 +123,45 @@
     }
 
     .hero p {
+      font-size: 16px;
       max-width: 700px;
-      font-size: 17px;
     }
+
+    /* Professional Profile Picture */
+
+    .portrait-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .profile-picture {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border-radius: 16px;
+      border: 2px solid #2dd4bf;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+    }
+
+    /* Buttons */
 
     .buttons {
       display: flex;
+      flex-wrap: wrap;
       gap: 15px;
       margin-top: 30px;
-      flex-wrap: wrap;
     }
 
     .btn {
       display: inline-block;
-      padding: 12px 22px;
+      padding: 13px 24px;
       border-radius: 7px;
       text-decoration: none;
-      font-weight: bold;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.2s ease;
     }
 
     .primary {
@@ -111,17 +176,52 @@
 
     .btn:hover {
       opacity: 0.85;
+      transform: translateY(-2px);
     }
 
-    section {
-      max-width: 1050px;
+    /* Professional Statistics */
+
+    .stats {
+      max-width: 1200px;
       margin: auto;
-      padding: 45px 8%;
+      padding: 15px 40px 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: #111e30;
+      border: 1px solid #2b4058;
+      border-radius: 12px;
+      padding: 25px 15px;
+      text-align: center;
+    }
+
+    .stat-number {
+      color: #2dd4bf;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    /* Main Portfolio Sections */
+
+    section {
+      max-width: 1200px;
+      margin: auto;
+      padding: 40px;
     }
 
     .card {
       background: #17263a;
-      padding: 28px;
+      padding: 30px;
       border-radius: 12px;
       border: 1px solid #2b4058;
       margin-top: 20px;
@@ -130,6 +230,7 @@
     .card h3 {
       color: #f8fafc;
       margin-top: 0;
+      font-size: 20px;
     }
 
     .tags {
@@ -142,189 +243,464 @@
     .tag {
       background: #203c4b;
       color: #5eead4;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
       font-size: 13px;
     }
+
+    /* Technical Skills */
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .skill-group {
+      background: #111e30;
+      border: 1px solid #2b4058;
+      padding: 24px;
+      border-radius: 10px;
+    }
+
+    .skill-group h3 {
+      color: #2dd4bf;
+      font-size: 17px;
+      margin-top: 0;
+    }
+
+    .skill-group ul {
+      color: #b9c6d5;
+      padding-left: 20px;
+      margin-bottom: 0;
+    }
+
+    /* Footer */
 
     footer {
       text-align: center;
       border-top: 1px solid #26364a;
       padding: 25px;
       margin-top: 50px;
+      background: #111e30;
+      font-size: 14px;
     }
 
-    @media (max-width: 600px) {
+    /* Mobile Responsive Design */
+
+    @media (max-width: 800px) {
+
       header {
         padding: 20px;
       }
 
-      nav a {
-        margin: 0 12px 0 0;
+      nav {
+        gap: 15px;
       }
 
       .hero {
-        padding: 65px 8% 40px;
+        grid-template-columns: 1fr;
+        padding: 50px 25px;
+        gap: 35px;
       }
+
+      .portrait-container {
+        grid-row: 1;
+      }
+
+      .profile-picture {
+        max-width: 230px;
+      }
+
+      .hero-content {
+        text-align: center;
+      }
+
+      .buttons {
+        justify-content: center;
+      }
+
+      .stats {
+        padding: 15px 25px 30px;
+        gap: 12px;
+      }
+
+      section {
+        padding: 30px 25px;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
     }
+
+    @media (max-width: 480px) {
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .professional-title {
+        font-size: 18px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+    }
+
   </style>
+
 </head>
 
 <body>
 
-  <header>
-    <div class="logo">🛡 Biruk Bergena</div>
+  <!-- Navigation -->
 
-    <nav>
+  <header>
+
+    <div class="logo">
+      🛡 Biruk Bergena
+    </div>
+
+    <nav aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#projects">Projects</a>
       <a href="#resume">Résumé</a>
       <a href="#skills">Skills</a>
+      <a href="#education">Education</a>
       <a href="#contact">Contact</a>
     </nav>
+
   </header>
 
   <main>
 
+    <!-- Executive Professional Introduction -->
+
     <div class="hero" id="home">
-      <div class="eyebrow">WELCOME TO MY PORTFOLIO</div>
 
-<img src="Profile.png"
-     alt="Biruk Bergena - Cybersecurity Professional"
-     style="
-        float: right;
-        width: 200px;
-        height: 200px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 4px solid #2dd4bf;
-        margin: 0 0 25px 30px;
-        box-shadow: 0 0 20px rgba(45,212,191,0.2);
-     ">
+      <div class="hero-content">
 
-      <h1>Hi, I'm Biruk Bergena.</h1>
+        <div class="eyebrow">
+          CYBERSECURITY PROFESSIONAL
+        </div>
 
-      <h2>
-        Cybersecurity Graduate | SOC Analyst |
-        Security Engineering
-      </h2>
+        <h1>Biruk Bergena</h1>
 
-      <p>
-        I am an aspiring cybersecurity professional
-        interested in security operations, threat detection,
-        incident response, and information security engineering.
-      </p>
+        <div class="professional-title">
+          Cybersecurity Graduate | SOC Analyst |
+          Security Engineering
+        </div>
 
-      <p>
-        Through hands-on cybersecurity labs, I have gained
-        practical experience working with virtual networks,
-        security monitoring tools, firewalls, Windows systems,
-        and security investigations.
-      </p>
+        <div class="specialization">
+          Security Operations · Threat Detection ·
+          Incident Response
+        </div>
 
-      <div class="buttons">
-        <a href="#projects" class="btn primary">
-          View My Projects
-        </a>
+        <p>
+          Focused on protecting enterprise systems,
+          detecting security threats, and investigating
+          suspicious activity through hands-on
+          cybersecurity projects.
+        </p>
 
-        <a href="#resume" class="btn secondary">
-          My Résumé
-        </a>
+        <p>
+          My practical experience includes SIEM monitoring,
+          Windows and Linux security log analysis,
+          network segmentation, firewall administration,
+          detection engineering, and security investigations
+          within an enterprise-style virtual lab.
+        </p>
+
+        <div class="buttons">
+
+          <a href="#projects" class="btn primary">
+            Explore My Projects
+          </a>
+
+          <a href="#resume" class="btn secondary">
+            View Résumé
+          </a>
+
+        </div>
+
       </div>
+
+      <!-- Professional Headshot -->
+
+      <div class="portrait-container">
+
+        <img
+          src="Profile.png"
+          alt="Biruk Bergena - Professional Headshot"
+          class="profile-picture"
+          width="1993"
+          height="2351"
+          fetchpriority="high">
+
+      </div>
+
     </div>
 
+    <!-- Professional Achievement Statistics -->
+
+    <div class="stats">
+
+      <div class="stat-card">
+
+        <div class="stat-number">4</div>
+
+        <div class="stat-label">
+          SOC Investigations
+        </div>
+
+      </div>
+
+      <div class="stat-card">
+
+        <div class="stat-number">6</div>
+
+        <div class="stat-label">
+          Core Virtual Machines
+        </div>
+
+      </div>
+
+      <div class="stat-card">
+
+        <div class="stat-number">2</div>
+
+        <div class="stat-label">
+          OS Families Investigated
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Featured Cybersecurity Project -->
+
     <section id="projects">
+
       <h2>Featured Cybersecurity Project</h2>
 
       <div class="card">
+
         <h3>Enterprise SOC Analyst Home Lab</h3>
 
         <p>
-          Designed and configured a virtual cybersecurity
-          environment to practice security monitoring,
-          network defense, and incident investigation.
+          Designed and configured a segmented virtual
+          enterprise environment to develop practical
+          skills in security monitoring, threat detection,
+          network defense, detection engineering,
+          and incident investigation.
         </p>
 
         <p>
-          The lab includes Windows Server with Active
-          Directory, Windows 11, pfSense firewall, Wazuh
-          SIEM, Ubuntu Linux, and Kali Linux.
+          The lab includes Windows Server 2025 with
+          Active Directory, Windows 11, pfSense firewall,
+          Wazuh SIEM, Ubuntu Linux, OWASP Juice Shop,
+          and Kali Linux.
+        </p>
+
+        <p>
+          Practical investigations demonstrate authentication
+          monitoring, suspicious PowerShell execution analysis,
+          custom detection rule development, and security
+          event investigation.
         </p>
 
         <div class="tags">
+
           <span class="tag">VMware</span>
           <span class="tag">Wazuh SIEM</span>
           <span class="tag">pfSense</span>
           <span class="tag">Active Directory</span>
           <span class="tag">Windows Server</span>
+          <span class="tag">Sysmon</span>
           <span class="tag">Kali Linux</span>
+          <span class="tag">MITRE ATT&amp;CK</span>
+
         </div>
+
+        <a href="soc-lab.html"
+           class="btn primary"
+           style="margin-top: 25px;">
+
+          View Project Details →
+
+        </a>
+
       </div>
-      <a href="soc-lab.html" class="btn primary"
-         style="margin-top: 25px;">
-         View Project Details
-     </a>
 
     </section>
+
+    <!-- Resume -->
 
     <section id="resume">
-      <h2>My Résumé</h2>
+
+      <h2>Professional Résumé</h2>
+
       <div class="card">
+
         <p>
-          My professional résumé, education, and
-          experience will be available here.
+          My professional résumé, education,
+          technical qualifications, and experience
+          will be available here.
         </p>
+
         <p>Résumé PDF coming soon.</p>
+
       </div>
+
     </section>
+
+    <!-- Technical Skills -->
 
     <section id="skills">
+
       <h2>Technical Skills</h2>
 
-      <div class="card">
-        <div class="tags">
-          <span class="tag">Security Monitoring</span>
-          <span class="tag">Incident Investigation</span>
-          <span class="tag">Network Security</span>
-          <span class="tag">Firewall Configuration</span>
-          <span class="tag">Active Directory</span>
-          <span class="tag">Virtualization</span>
-          <span class="tag">Linux</span>
-          <span class="tag">Windows Administration</span>
+      <div class="skills-grid">
+
+        <div class="skill-group">
+
+          <h3>Security Operations</h3>
+
+          <ul>
+            <li>SIEM Monitoring</li>
+            <li>Wazuh SIEM</li>
+            <li>Alert Triage</li>
+            <li>Security Log Analysis</li>
+            <li>Incident Investigation</li>
+            <li>Threat Detection</li>
+            <li>Custom Detection Rules</li>
+          </ul>
+
         </div>
+
+        <div class="skill-group">
+
+          <h3>Network Security</h3>
+
+          <ul>
+            <li>TCP/IP Networking</li>
+            <li>Network Segmentation</li>
+            <li>Firewall Configuration</li>
+            <li>pfSense Firewall</li>
+            <li>DNS and DHCP Fundamentals</li>
+            <li>Network Traffic Analysis</li>
+          </ul>
+
+        </div>
+
+        <div class="skill-group">
+
+          <h3>Systems Administration</h3>
+
+          <ul>
+            <li>Windows Server</li>
+            <li>Windows 11</li>
+            <li>Active Directory</li>
+            <li>Linux Administration</li>
+            <li>VMware Workstation</li>
+            <li>PowerShell Fundamentals</li>
+          </ul>
+
+        </div>
+
+        <div class="skill-group">
+
+          <h3>Cybersecurity Tools and Frameworks</h3>
+
+          <ul>
+            <li>MITRE ATT&amp;CK</li>
+            <li>Windows Event Viewer</li>
+            <li>Microsoft Sysmon</li>
+            <li>Kali Linux</li>
+            <li>OWASP Juice Shop</li>
+            <li>Security Investigation Documentation</li>
+          </ul>
+
+        </div>
+
       </div>
+
     </section>
+
+    <!-- Education -->
 
     <section id="education">
+
       <h2>Education</h2>
+
       <div class="card">
+
         <h3>Bachelor's Degree in Cybersecurity</h3>
+
         <p>
           Academic background in cybersecurity,
-          network security, and information systems.
+          network security, information systems,
+          ethical hacking, security operations,
+          and information security principles.
         </p>
+
+        <p>
+          Complementing academic knowledge with
+          hands-on cybersecurity projects,
+          enterprise network simulations,
+          and practical security investigations.
+        </p>
+
       </div>
+
     </section>
 
+    <!-- Contact -->
+
     <section id="contact">
-      <h2>Contact</h2>
+
+      <h2>Professional Contact</h2>
 
       <div class="card">
+
+        <h3>Let's Connect</h3>
+
         <p>
-          Interested in connecting about cybersecurity
-          opportunities, projects, or professional networking?
+          I welcome opportunities to connect with
+          cybersecurity professionals, recruiters,
+          hiring managers, and organizations interested
+          in security operations, network defense,
+          and information security engineering.
         </p>
+
         <p>
           My professional contact information and
           LinkedIn profile will be added here.
         </p>
+
       </div>
+
     </section>
 
   </main>
 
+  <!-- Footer -->
+
   <footer>
-    <p>© 2026 Biruk Bergena | Cybersecurity Portfolio</p>
+
+    <p>
+      © 2026 Biruk Bergena | Cybersecurity Portfolio
+    </p>
+
+    <p>
+      Security Operations · Threat Detection ·
+      Security Engineering
+    </p>
+
   </footer>
 
 </body>
