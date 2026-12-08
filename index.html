@@ -142,17 +142,32 @@
             justify-content: center;
             align-items: center;
         }
+/* Professional Headshot */
 
-        .profile-image {
-            width: 300px;
-            max-width: 100%;
-            height: 330px;
-            object-fit: cover;
-            object-position: center;
-            border-radius: 16px;
-            border: 2px solid #2dd4bf;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-        }
+.profile-image {
+    width: 340px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    filter: drop-shadow(0 0 18px rgba(45, 212, 191, 0.12));
+}
+
+/* Mobile Headshot Optimization */
+
+@media (max-width: 768px) {
+    .profile-image {
+        width: 210px;
+        max-width: 75%;
+        height: auto;
+        margin: 0 auto;
+        display: block;
+    }
+}
 
         /* Buttons */
 
@@ -343,72 +358,86 @@
                 gap: 30px;
             }
 
-            .profile-image {
-                width: 240px;
-                height: 265px;
-            }
-
+ .profile-image {
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
         }
 
-        @media (max-width: 700px) {
+/* Mobile Responsiveness */
 
-            header {
-                padding: 18px 5%;
-            }
+@media (max-width: 700px) {
 
-            nav {
-                gap: 14px;
-            }
+    header {
+        padding: 15px 5%;
+    }
 
-            .hero {
-                grid-template-columns: 1fr;
-                padding: 50px 0 35px;
-                gap: 30px;
-            }
+    nav {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 
-            .profile-container {
-                grid-row: 1;
-            }
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 25px 0;
+        gap: 18px;
+    }
 
-            .profile-image {
-                width: 220px;
-                height: 245px;
-            }
+    .profile-container {
+        grid-row: 1;
+    }
 
-            .hero-content {
-                text-align: center;
-            }
+    .profile-image {
+        width: 190px;
+        max-width: 75%;
+        height: auto;
+        object-fit: contain;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        margin: 0 auto;
+        display: block;
+    }
 
-            .buttons {
-                justify-content: center;
-            }
+    .hero-content {
+        text-align: center;
+    }
 
-            .stats {
-                grid-template-columns: 1fr;
-            }
+    .buttons {
+        justify-content: center;
+        gap: 12px;
+    }
 
-            .skills-grid {
-                grid-template-columns: 1fr;
-            }
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
 
-            section {
-                padding: 30px 0;
-            }
+    .skills-grid {
+        grid-template-columns: 1fr;
+    }
 
-            .card {
-                padding: 22px;
-            }
+    section {
+        padding: 25px 0;
+    }
 
-            h1 {
-                font-size: 40px;
-            }
+    .card {
+        padding: 20px;
+    }
 
-            .headline {
-                font-size: 18px;
-            }
+    h1 {
+        font-size: 34px;
+    }
 
-        }
-
+    .headline {
+        font-size: 17px;
+        line-height: 1.5;
+    }
+}
     </style>
 
 </head>
@@ -419,9 +448,26 @@
 
     <header>
 
-        <div class="logo">
-            🛡 Biruk Bergena
-        </div>
+<div class="logo"
+     style="display:flex; align-items:center; gap:10px;">
+
+    <svg width="24" height="24"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+        <path d="m9 12 2 2 4-4"/>
+
+    </svg>
+
+    <span>Biruk Bergena</span>
+
+</div>
 
         <nav>
 
@@ -457,10 +503,13 @@
 
                 <h1>Biruk Bergena</h1>
 
-                <div class="headline">
-                    Cybersecurity Graduate | SOC Analyst |
-                    Security Engineering
-                </div>
+<div class="headline">
+    Cybersecurity Degree Candidate | Aspiring SOC Analyst
+</div>
+
+<p style="color:#94a3b8; font-size:15px; margin:8px 0 16px;">
+    ECPI University | B.S. in Cybersecurity | February 2027
+</p>
 
                 <div class="specialization">
                     Security Operations · Threat Detection ·
@@ -510,7 +559,7 @@
 
             <div class="profile-container">
 
-                <img src="Profile.png"
+                <img src="Profile-New.png"
                      alt="Biruk Bergena - Cybersecurity Professional"
                      class="profile-image">
 
@@ -871,14 +920,6 @@
             simulations, SIEM monitoring, threat detection,
             detection engineering, and security investigations.
         </p>
-
-    </div>
-
-</section>
-
-
-        <!-- Professional Contact -->
-
 <!-- Professional Contact -->
 
 <section id="contact">
@@ -909,16 +950,14 @@
         <div style="margin-bottom:22px;">
 
             <h3 style="margin-bottom:5px;">
-                ✉ Professional Email
+                Professional Email
             </h3>
 
             <a href="mailto:bergena.biruk@gmail.com"
                style="color:#2dd4bf;
                       text-decoration:none;
                       overflow-wrap:anywhere;">
-
                 bergena.biruk@gmail.com
-
             </a>
 
         </div>
@@ -936,9 +975,7 @@
                rel="noopener noreferrer"
                style="color:#2dd4bf;
                       text-decoration:none;">
-
-                Connect with me professionally ↗
-
+                Connect with me professionally &#8599;&#65038;
             </a>
 
         </div>
@@ -956,9 +993,7 @@
                rel="noopener noreferrer"
                style="color:#2dd4bf;
                       text-decoration:none;">
-
-                Explore my cybersecurity projects ↗
-
+                Explore my GitHub projects &#8599;&#65038;
             </a>
 
         </div>
@@ -971,14 +1006,11 @@
                 Cybersecurity Portfolio
             </h3>
 
-            <a href="https://birukbbergena.github.io/BirukBClassof0227.github.io/"
-               target="_blank"
-               rel="noopener noreferrer"
+            <a href="soc-lab.html"
                style="color:#2dd4bf;
                       text-decoration:none;">
-
-                Explore my hands-on security investigations ↗
-
+                Explore my hands-on security investigations
+                &#8594;
             </a>
 
         </div>
@@ -1001,45 +1033,34 @@
                    border-top:1px solid #334155;
                    margin:25px 0;">
 
-        <!-- Professional Contact Buttons -->
+        <!-- Contact Buttons -->
 
-        <div style="display:flex;
-                    flex-wrap:wrap;
-                    gap:12px;
-                    margin-top:25px;">
+        <div class="buttons">
 
             <a href="mailto:bergena.biruk@gmail.com"
                class="btn primary">
-
                 Email Me
-
             </a>
 
             <a href="https://www.linkedin.com/in/biruk-bergena-0227-soc"
-               class="btn secondary"
                target="_blank"
-               rel="noopener noreferrer">
-
-                LinkedIn ↗
-
+               rel="noopener noreferrer"
+               class="btn secondary">
+                LinkedIn &#8599;&#65038;
             </a>
 
             <a href="https://github.com/BirukBBergena"
-               class="btn secondary"
                target="_blank"
-               rel="noopener noreferrer">
-
-                GitHub ↗
-
+               rel="noopener noreferrer"
+               class="btn secondary">
+                GitHub &#8599;&#65038;
             </a>
 
             <a href="Biruk-Bergena-Resume.pdf"
-               class="btn secondary"
                target="_blank"
-               rel="noopener noreferrer">
-
-                View Résumé ↗
-
+               rel="noopener noreferrer"
+               class="btn secondary">
+                View Résumé &#8599;&#65038;
             </a>
 
         </div>
@@ -1047,6 +1068,16 @@
     </div>
 
 </section>
+    </div>
+
+</section>
+
+
+        <!-- Professional Contact -->
+
+<!-- Professional Contact -->
+
+
 
     </main>
 
