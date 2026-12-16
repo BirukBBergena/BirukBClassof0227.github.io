@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Biruk Bergena's SOC home lab investigation: Cowrie SSH honeypot deployment, Wazuh detection engineering, and session correlation.">
+<title>SOC Practical Task 05 | Biruk Bergena</title>
+<style>
+:root {color-scheme:dark;--bg:#0b1423;--panel:#111e30;--card:#17263a;--line:#2b4058;--text:#f8fafc;--muted:#b9c6d5;--accent:#2dd4bf;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+nav,.wrap{max-width:1100px;margin:auto;padding:0 24px}
+nav{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
+nav a{text-decoration:none;font-weight:bold}
+nav .links{display:flex;flex-wrap:wrap;gap:18px}
+.hero{padding:56px 0 25px}
+.kicker{color:var(--accent);font-weight:bold;letter-spacing:.07em;margin:0 0 12px}
+h1{font-size:clamp(30px,4.5vw,50px);line-height:1.18;margin:0 0 18px}
+h2{color:var(--accent);font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0 0 14px}
+h3{font-size:19px;margin:22px 0 8px}
+p,li,figcaption{color:var(--muted)}
+p{margin:0 0 14px}
+section{padding:28px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.metrics,.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0}
+.metric,.note,figure,.table-wrap{border:1px solid var(--line);background:var(--panel);border-radius:12px}
+.metric{padding:18px}
+.metric strong{display:block;color:var(--accent);font-size:32px;line-height:1.2}
+.metric span{font-size:14px;color:var(--muted)}
+.toc{display:flex;gap:8px 20px;flex-wrap:wrap;margin:22px 0 30px}
+.toc a{font-size:14px}
+.note{padding:18px;margin:18px 0}
+.note p:last-child{margin:0}
+figure{margin:0;overflow:hidden}
+figure a{display:block;background:#080e18}
+figure img{width:100%;height:auto;display:block}
+figcaption{padding:14px 16px;font-size:14px}
+figcaption strong{color:var(--text)}
+.table-wrap{overflow-x:auto;margin:18px 0}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent)}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+code{overflow-wrap:anywhere;color:#9ce9df}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:18px 0}
+.flow div{flex:1 1 130px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px}
+.flow strong{display:block}
+.flow small{color:var(--muted)}
+.arrow{align-self:center;color:var(--accent);font-weight:bold}
+footer{border-top:1px solid var(--line);padding:28px 0;margin-top:20px;color:var(--muted);text-align:center}
+@media(max-width:650px){.wrap,nav{padding-left:16px;padding-right:16px}.hero{padding-top:35px}.gallery{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{flex-direction:column}.flow div{flex:auto}.arrow{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Main navigation"><a href="index.html">Biruk Bergena</a><div class="links"><a href="index.html">Home</a><a href="soc-lab.html">SOC Home Lab</a></div></nav></header>
+<main class="wrap">
+<div class="hero">
+<p class="kicker">SOC PRACTICAL TASK 05 · DECEMBER 16, 2026</p>
+<h1>Honeypot Deployment, Threat Detection, and Attacker Behavior Analysis</h1>
+<p>Deployed a Cowrie SSH honeypot in my existing VMware SOC home lab, integrated its event logs with Wazuh, engineered custom detection rules, and investigated simulated attacker activity through correlated session evidence.</p>
+<p><strong style="color:var(--text)">Technologies:</strong> Cowrie · Docker · Ubuntu Linux · Wazuh SIEM · VMware Workstation · MITRE ATT&amp;CK</p>
+<div class="metrics" aria-label="Final investigation results">
+<div class="metric"><strong>16</strong><span>Total Cowrie alerts</span></div>
+<div class="metric"><strong>5</strong><span>Custom detection rules</span></div>
+<div class="metric"><strong>8</strong><span>Alerts in one correlated session</span></div>
+<div class="metric"><strong>0</strong><span>Alerts at level 12 or above</span></div>
+</div>
+<p>The exercise used authorized, locally generated traffic inside my home lab, not real-world intrusion traffic.</p>
+<div class="toc" aria-label="Page contents"><a href="#architecture">Architecture</a><a href="#telemetry">Telemetry</a><a href="#rules">Detection rules</a><a href="#investigation">Investigation</a><a href="#results">Results</a><a href="#lessons">Lessons learned</a></div>
+</div>
+<section id="architecture">
+<h2>1. Honeypot deployment and architecture</h2>
+<p>My goal was to build a decoy SSH service that records suspicious login attempts and shell commands without requiring a new virtual machine. I reused the existing OWASP Ubuntu host and deployed Cowrie in a dedicated internal Docker bridge network, keeping the existing Juice Shop workload separate.</p>
+<div class="flow" aria-label="Lab telemetry flow">
+<div><strong>Ubuntu SSH client</strong><small>Local authorized simulation</small></div><span class="arrow" aria-hidden="true">→</span>
+<div><strong>Cowrie container</strong><small>Internal Docker network · SSH 2222</small></div><span class="arrow" aria-hidden="true">→</span>
+<div><strong>Wazuh agent</strong><small>OWASP-DMZ · JSON log collection</small></div><span class="arrow" aria-hidden="true">→</span>
+<div><strong>Wazuh manager</strong><small>Detection rules and Threat Hunting</small></div>
+</div>
+<p>Cowrie ran on <code>honeypot-net</code>, an internal bridge with subnet <code>172.18.0.0/16</code>. Its SSH service listened on container port 2222, with no host port published. I verified the container status, internal IP address and SSH connectivity before integrating monitoring.</p>
+<div class="gallery"><figure>
+  <a href="task05-screenshots/task05-01-network-inspection.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 1: Internal Docker bridge network settings and subnet.">
+    <img src="task05-screenshots/task05-01-network-inspection.webp" alt="Internal Docker bridge network settings and subnet." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 01.</strong> Internal Docker bridge network settings and subnet.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-02-deployment.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 2: Cowrie container deployment and running container list.">
+    <img src="task05-screenshots/task05-02-deployment.webp" alt="Cowrie container deployment and running container list." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 02.</strong> Cowrie container deployment and running container list.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-03-service-status.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 3: Cowrie startup logs showing readiness for SSH.">
+    <img src="task05-screenshots/task05-03-service-status.webp" alt="Cowrie startup logs showing readiness for SSH." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 03.</strong> Cowrie startup logs showing readiness for SSH.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-04-container-ip.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 4: Cowrie internal container IP verification.">
+    <img src="task05-screenshots/task05-04-container-ip.webp" alt="Cowrie internal container IP verification." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 04.</strong> Cowrie internal container IP verification.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-05-first-ssh.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 5: Initial SSH connection and rejected authentication attempts (passwords not displayed).">
+    <img src="task05-screenshots/task05-05-first-ssh.webp" alt="Initial SSH connection and rejected authentication attempts (passwords not displayed)." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 05.</strong> Initial SSH connection and rejected authentication attempts (passwords not displayed).</figcaption>
+</figure></div>
+</section>
+<section id="telemetry">
+<h2>2. Log collection and SIEM integration</h2>
+<p>Cowrie recorded events in JSON format. I located the persistent log volume, backed up the Wazuh agent configuration, added a JSON log source, validated the configuration and restarted the agent. I verified that the agent monitored the file and that Cowrie events reached the Wazuh manager's archives.</p>
+<p>The log collector provided structured fields such as event type, source and destination, session ID and command input. This established a working telemetry path before I developed custom detection rules.</p>
+<div class="gallery"><figure>
+  <a href="task05-screenshots/task05-06-json-log-location.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 6: Location of Cowrie JSON log inside the container.">
+    <img src="task05-screenshots/task05-06-json-log-location.webp" alt="Location of Cowrie JSON log inside the container." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 06.</strong> Location of Cowrie JSON log inside the container.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-07-agent-config-validation.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 7: Wazuh agent configuration backup and logcollector validation (exit 0).">
+    <img src="task05-screenshots/task05-07-agent-config-validation.webp" alt="Wazuh agent configuration backup and logcollector validation (exit 0)." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 07.</strong> Wazuh agent configuration backup and logcollector validation (exit 0).</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-08-agent-log-collection.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 8: Active Wazuh agent and confirmation of Cowrie JSON monitoring.">
+    <img src="task05-screenshots/task05-08-agent-log-collection.webp" alt="Active Wazuh agent and confirmation of Cowrie JSON monitoring." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 08.</strong> Active Wazuh agent and confirmation of Cowrie JSON monitoring.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-09-archive-ingestion.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 9: Cowrie command and session events received in Wazuh archives.">
+    <img src="task05-screenshots/task05-09-archive-ingestion.png" alt="Cowrie command and session events received in Wazuh archives." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 09.</strong> Cowrie command and session events received in Wazuh archives.</figcaption>
+</figure></div>
+</section>
+<section id="rules">
+<h2>3. Custom detection engineering</h2>
+<p>I created five Wazuh rules to distinguish SSH connections, failed authentication, successful authentication, shell activity and local account discovery. The account-discovery rule builds on the general command rule and assigns higher severity to the selected discovery behavior.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Rule ID</th><th scope="col">Detection</th><th scope="col">Level</th><th scope="col">MITRE ATT&amp;CK mapping</th></tr></thead><tbody>
+<tr><td>100500</td><td>SSH connection</td><td>5</td><td>Not assigned</td></tr>
+<tr><td>100501</td><td>Failed authentication</td><td>7</td><td>Not assigned</td></tr>
+<tr><td>100502</td><td>Successful decoy authentication</td><td>10</td><td>Not assigned</td></tr>
+<tr><td>100503</td><td>Shell command input</td><td>8</td><td>T1059.004 — Unix Shell</td></tr>
+<tr><td>100504</td><td>Local account discovery</td><td>10</td><td>T1087.001 — Local Account</td></tr>
+</tbody></table></div>
+<p>I used synthetic JSON events in Wazuh Logtest to validate the five positive rule matches and a routine health-check event as a negative control. After validating the rules configuration, I restarted the manager and checked that it was active.</p>
+<p>Selected Logtest screenshots show the connection, shell and account-discovery matches and the routine negative-control event. The final live alert list also demonstrates both authentication outcomes.</p>
+<div class="gallery"><figure>
+  <a href="task05-screenshots/task05-10-custom-rules.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 10: Five custom Cowrie detection rules, including MITRE mappings.">
+    <img src="task05-screenshots/task05-10-custom-rules.png" alt="Five custom Cowrie detection rules, including MITRE mappings." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 10.</strong> Five custom Cowrie detection rules, including MITRE mappings.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-11-rules-validation.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 11: Wazuh rules configuration validation (exit 0).">
+    <img src="task05-screenshots/task05-11-rules-validation.png" alt="Wazuh rules configuration validation (exit 0)." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 11.</strong> Wazuh rules configuration validation (exit 0).</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-12-connection-logtest.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 12: Synthetic connection event matches rule 100500.">
+    <img src="task05-screenshots/task05-12-connection-logtest.png" alt="Synthetic connection event matches rule 100500." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 12.</strong> Synthetic connection event matches rule 100500.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-13-account-discovery-logtest.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 13: Synthetic shell and local account discovery events match rules 100503 and 100504.">
+    <img src="task05-screenshots/task05-13-account-discovery-logtest.png" alt="Synthetic shell and local account discovery events match rules 100503 and 100504." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 13.</strong> Synthetic shell and local account discovery events match rules 100503 and 100504.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-14-negative-logtest.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 14: Routine system health-check event decoded without a Cowrie rule shown.">
+    <img src="task05-screenshots/task05-14-negative-logtest.png" alt="Routine system health-check event decoded without a Cowrie rule shown." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 14.</strong> Routine system health-check event decoded without a Cowrie rule shown.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-15-manager-restart.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 15: Wazuh manager restarted and running.">
+    <img src="task05-screenshots/task05-15-manager-restart.png" alt="Wazuh manager restarted and running." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 15.</strong> Wazuh manager restarted and running.</figcaption>
+</figure></div>
+</section>
+<section id="investigation">
+<h2>4. Simulated attacker behavior and alert investigation</h2>
+<p>I generated an authorized SSH session against the decoy service and performed simulated identity, host, directory and local account discovery. Cowrie recorded the activity, and Wazuh generated alerts based on the custom rules. The displayed shell was an emulated environment, not evidence that the underlying Ubuntu host was compromised.</p>
+<p>In Wazuh Threat Hunting, I examined the source and destination information, alert severity, command input, rule IDs, timestamps and session identifier. A local account-discovery alert was classified at level 10 under rule 100504 and associated with MITRE technique T1087.001.</p>
+<div class="gallery"><figure>
+  <a href="task05-screenshots/task05-16-live-shell-interaction.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 16: Authorized simulated shell interaction in Cowrie&#x27;s decoy environment.">
+    <img src="task05-screenshots/task05-16-live-shell-interaction.webp" alt="Authorized simulated shell interaction in Cowrie&#x27;s decoy environment." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 16.</strong> Authorized simulated shell interaction in Cowrie&#x27;s decoy environment.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-17-live-shell-alerts.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 17: Live Wazuh alert JSON for shell commands and local account discovery.">
+    <img src="task05-screenshots/task05-17-live-shell-alerts.png" alt="Live Wazuh alert JSON for shell commands and local account discovery." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 17.</strong> Live Wazuh alert JSON for shell commands and local account discovery.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-18-account-discovery-detail.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 18: Wazuh document detail showing monitored agent, source, destination, command and session.">
+    <img src="task05-screenshots/task05-18-account-discovery-detail.webp" alt="Wazuh document detail showing monitored agent, source, destination, command and session." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 18.</strong> Wazuh document detail showing monitored agent, source, destination, command and session.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-19-account-discovery-fields.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 19: Wazuh rule 100504, severity level 10 and MITRE T1087.001.">
+    <img src="task05-screenshots/task05-19-account-discovery-fields.webp" alt="Wazuh rule 100504, severity level 10 and MITRE T1087.001." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 19.</strong> Wazuh rule 100504, severity level 10 and MITRE T1087.001.</figcaption>
+</figure></div>
+<h3>Session correlation</h3>
+<p>Filtering by a single Cowrie session ID reconstructed eight related alerts: one connection, one successful decoy login, five general shell-command alerts and one higher-severity local account-discovery alert. The observed alert sequence spanned approximately 3 minutes and 37 seconds.</p>
+<p>This illustrates why a SOC analyst should correlate related security events rather than treating every alert as an independent incident.</p>
+<div class="gallery"><figure>
+  <a href="task05-screenshots/task05-20-session-correlation.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 20: Eight alerts correlated using a common Cowrie session ID.">
+    <img src="task05-screenshots/task05-20-session-correlation.webp" alt="Eight alerts correlated using a common Cowrie session ID." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 20.</strong> Eight alerts correlated using a common Cowrie session ID.</figcaption>
+</figure></div>
+</section>
+<section id="results">
+<h2>5. Final detection results</h2>
+<p>The filtered Cowrie dashboard displayed 16 alerts during the selected 24-hour window, including one authentication failure and three authentication successes. None reached level 12 or above. Both successful and rejected authentication attempts were simulated against the decoy.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Alert category</th><th scope="col">Count</th></tr></thead><tbody>
+<tr><td>SSH connection</td><td>4</td></tr><tr><td>Failed authentication</td><td>1</td></tr><tr><td>Successful decoy authentication</td><td>3</td></tr><tr><td>General shell command</td><td>7</td></tr><tr><td>Local account discovery</td><td>1</td></tr><tr><th scope="row">Total</th><td><strong>16</strong></td></tr>
+</tbody></table></div>
+<div class="gallery"><figure>
+  <a href="task05-screenshots/task05-21-final-events.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 21: Filtered Cowrie threat-hunting events, 16 hits, including failed login and other detections.">
+    <img src="task05-screenshots/task05-21-final-events.webp" alt="Filtered Cowrie threat-hunting events, 16 hits, including failed login and other detections." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 21.</strong> Filtered Cowrie threat-hunting events, 16 hits, including failed login and other detections.</figcaption>
+</figure>
+<figure>
+  <a href="task05-screenshots/task05-22-final-dashboard.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size evidence 22: Final Wazuh dashboard: 16 total alerts, 1 failed and 3 successful authentications, 0 level 12+ alerts.">
+    <img src="task05-screenshots/task05-22-final-dashboard.webp" alt="Final Wazuh dashboard: 16 total alerts, 1 failed and 3 successful authentications, 0 level 12+ alerts." loading="lazy" decoding="async">
+  </a>
+  <figcaption><strong>Evidence 22.</strong> Final Wazuh dashboard: 16 total alerts, 1 failed and 3 successful authentications, 0 level 12+ alerts.</figcaption>
+</figure></div>
+<div class="note"><strong>Investigation conclusion</strong><p>The project demonstrated an end-to-end telemetry and detection workflow: Cowrie event generation, Wazuh ingestion, rule matching, alert visualization and session-level investigation. The results reflect controlled lab activity, not a real attacker or a confirmed production compromise.</p></div>
+</section>
+<section id="lessons">
+<h2>6. Skills demonstrated and lessons learned</h2>
+<ul><li>Deploying a containerized SSH honeypot on an existing virtual lab host.</li><li>Configuring structured JSON log collection and validating the SIEM telemetry path.</li><li>Developing, testing and troubleshooting custom Wazuh detection rules.</li><li>Mapping observed command and discovery behavior to MITRE ATT&amp;CK techniques.</li><li>Investigating alert details, correlating session identifiers and documenting evidence.</li></ul>
+<p><strong style="color:var(--text)">Scope and limitations:</strong> This was a controlled local simulation, not a Kali-to-honeypot traversal through pfSense. The configured internal Docker network and absent host port publication were verified, but a separate containment or isolation penetration test was not performed. The alert counts describe the selected dashboard window, not a detection-rate benchmark. Screenshots containing visible test passwords were excluded from publication.</p>
+<p><a href="soc-lab.html">← Return to SOC Home Lab and Security Investigations</a></p>
+</section>
+</main>
+<footer><div class="wrap">© 2026 Biruk Bergena · Cybersecurity Portfolio</div></footer>
+</body>
+</html>
